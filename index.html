@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DreamLens — AI Travel Planner</title>
+
+<meta name="description"
+content="DreamLens AI helps you discover destinations and create smarter travel plans.">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#050816;
+    color:white;
+    overflow-x:hidden;
+}
+
+body:before{
+    content:"";
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:#6c4cff;
+    filter:blur(180px);
+    opacity:.16;
+    top:-180px;
+    left:-150px;
+    z-index:-1;
+}
+
+body:after{
+    content:"";
+    position:fixed;
+    width:450px;
+    height:450px;
+    background:#00bfff;
+    filter:blur(180px);
+    opacity:.12;
+    bottom:-180px;
+    right:-150px;
+    z-index:-1;
+}
+
+a{
+    text-decoration:none;
+    color:inherit;
+}
+
+button{
+    border:0;
+    cursor:pointer;
+    font:inherit;
+}
+
+/* NAVBAR */
+
+.navbar{
+    width:100%;
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:1000;
+    background:rgba(5,8,22,.72);
+    backdrop-filter:blur(18px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.nav{
+    max-width:1200px;
+    margin:auto;
+    height:74px;
+    padding:0 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.logo{
+    font-size:25px;
+    font-weight:800;
+    letter-spacing:-1px;
+}
+
+.logo span{
+    color:#8d72ff;
+}
+
+.nav-links{
+    display:flex;
+    gap:28px;
+    color:#b9bfd4;
+    font-size:14px;
+}
+
+.nav-links a:hover{
+    color:white;
+}
+
+.nav-buttons{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.pro-btn{
+    background:linear-gradient(135deg,#8b5cf6,#4f46e5);
+    color:white;
+    padding:11px 18px;
+    border-radius:12px;
+    font-weight:bold;
+}
+
+.menu{
+    display:none;
+    font-size:27px;
+    color:white;
+    background:none;
+}
+
+/* HERO */
+
+.hero{
+    min-height:780px;
+    padding:150px 20px 80px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    position:relative;
+}
+
+.hero-content{
+    max-width:900px;
+}
+
+.badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:9px 15px;
+    border:1px solid rgba(139,92,246,.4);
+    background:rgba(139,92,246,.1);
+    border-radius:50px;
+    color:#cfc4ff;
+    font-size:13px;
+    margin-bottom:25px;
+}
+
+.hero h1{
+    font-size:clamp(48px,8vw,88px);
+    line-height:.98;
+    letter-spacing:-4px;
+    margin-bottom:25px;
+}
+
+.gradient{
+    background:linear-gradient(90deg,#ffffff,#a78bfa,#38bdf8);
+    -webkit-background-clip:text;
+    color:transparent;
+}
+
+.hero p{
+    max-width:650px;
+    margin:0 auto 35px;
+    color:#a9b0c7;
+    font-size:18px;
+    line-height:1.7;
+}
+
+.search-box{
+    max-width:720px;
+    margin:auto;
+    padding:8px;
+    display:flex;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:18px;
+    box-shadow:0 20px 70px rgba(0,0,0,.3);
+}
+
+.search-box input{
+    flex:1;
+    min-width:0;
+    padding:18px;
+    background:transparent;
+    border:0;
+    outline:0;
+    color:white;
+    font-size:16px;
+}
+
+.search-box input::placeholder{
+    color:#777f96;
+}
+
+.search-btn{
+    padding:0 25px;
+    border-radius:13px;
+    color:white;
+    font-weight:bold;
+    background:linear-gradient(135deg,#8b5cf6,#2563eb);
+}
+
+.hero-actions{
+    margin-top:20px;
+    display:flex;
+    justify-content:center;
+    gap:12px;
+}
+
+.secondary-btn{
+    padding:13px 22px;
+    border-radius:12px;
+    color:#d5d8e5;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1);
+}
+
+/* GENERAL */
+
+section{
+    max-width:1200px;
+    margin:auto;
+    padding:90px 20px;
+}
+
+.section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    margin-bottom:30px;
+}
+
+.section-head h2{
+    font-size:36px;
+    letter-spacing:-1px;
+}
+
+.section-head p{
+    color:#8e96ad;
+    margin-top:8px;
+}
+
+.view{
+    color:#9d88ff;
+    font-size:14px;
+}
+
+/* DESTINATIONS */
+
+.destinations{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+}
+
+.card{
+    position:relative;
+    min-height:330px;
+    border-radius:22px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.1);
+    background:#0b1020;
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-6px);
+    border-color:rgba(139,92,246,.5);
+}
+
+.card img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    position:absolute;
+    inset:0;
+    opacity:.72;
+}
+
+.card:after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(transparent 30%,rgba(2,5,15,.95));
+}
+
+.card-info{
+    position:absolute;
+    z-index:2;
+    bottom:20px;
+    left:20px;
+    right:20px;
+}
+
+.card-info h3{
+    font-size:24px;
+    margin-bottom:5px;
+}
+
+.card-info p{
+    color:#b5bbce;
+    font-size:13px;
+}
+
+.rating{
+    margin-top:10px;
+    color:#fbbf24;
+}
+
+/* AI */
+
+.ai-section{
+    padding-top:50px;
+}
+
+.ai-box{
+    border:1px solid rgba(139,92,246,.3);
+    background:linear-gradient(135deg,
+        rgba(139,92,246,.13),
+        rgba(37,99,235,.08));
+    border-radius:28px;
+    padding:45px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+}
+
+.ai-text .small{
+    color:#a78bfa;
+    font-size:13px;
+    font-weight:bold;
+    text-transform:uppercase;
+    letter-spacing:2px;
+}
+
+.ai-text h2{
+    font-size:43px;
+    margin:15px 0;
+}
+
+.ai-text p{
+    color:#9da5bb;
+    line-height:1.7;
+}
+
+.ai-form{
+    display:grid;
+    gap:12px;
+}
+
+.field{
+    background:rgba(0,0,0,.25);
+    border:1px solid rgba(255,255,255,.1);
+    padding:15px;
+    border-radius:13px;
+}
+
+.field label{
+    display:block;
+    color:#777f96;
+    font-size:11px;
+    margin-bottom:7px;
+    text-transform:uppercase;
+}
+
+.field input,
+.field select{
+    width:100%;
+    background:transparent;
+    color:white;
+    border:0;
+    outline:0;
+}
+
+.field option{
+    background:#0b1020;
+}
+
+.generate{
+    padding:16px;
+    border-radius:13px;
+    background:linear-gradient(135deg,#8b5cf6,#2563eb);
+    color:white;
+    font-weight:bold;
+}
+
+/* WORLDLENS */
+
+.world{
+    text-align:center;
+}
+
+.world h2{
+    font-size:42px;
+    margin-bottom:15px;
+}
+
+.world p{
+    color:#929ab0;
+}
+
+.world-card{
+    margin-top:35px;
+    min-height:320px;
+    border-radius:25px;
+    border:1px solid rgba(255,255,255,.1);
+    background:
+    radial-gradient(circle at 50% 45%,rgba(59,130,246,.35),transparent 30%),
+    linear-gradient(135deg,#0b1228,#090b18);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+}
+
+.world-globe{
+    font-size:130px;
+    filter:drop-shadow(0 0 35px rgba(59,130,246,.5));
+}
+
+.world-tag{
+    position:absolute;
+    padding:10px 15px;
+    border-radius:30px;
+    background:rgba(0,0,0,.5);
+    border:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(10px);
+}
+
+.tag1{top:20%;left:10%}
+.tag2{top:30%;right:12%}
+.tag3{bottom:20%;left:20%}
+.tag4{bottom:15%;right:20%}
+
+/* FEATURES */
+
+.features{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+}
+
+.feature{
+    padding:25px;
+    border-radius:18px;
+    background:rgba(255,255,255,.035);
+    border:1px solid rgba(255,255,255,.08);
+}
+
+.feature-icon{
+    font-size:28px;
+    margin-bottom:15px;
+}
+
+.feature h3{
+    margin-bottom:8px;
+}
+
+.feature p{
+    color:#828aa1;
+    font-size:13px;
+    line-height:1.6;
+}
+
+/* PRO */
+
+.pro{
+    padding-bottom:120px;
+}
+
+.pro-box{
+    border-radius:28px;
+    padding:50px;
+    text-align:center;
+    background:linear-gradient(135deg,#17102d,#0b1730);
+    border:1px solid rgba(167,139,250,.3);
+}
+
+.pro-box h2{
+    font-size:43px;
+}
+
+.pro-box p{
+    color:#929ab0;
+    max-width:550px;
+    margin:15px auto 25px;
+    line-height:1.7;
+}
+
+.pro-list{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:28px;
+}
+
+.pro-item{
+    padding:10px 15px;
+    border-radius:30px;
+    background:rgba(255,255,255,.06);
+    color:#c9cde0;
+    font-size:13px;
+}
+
+/* FOOTER */
+
+footer{
+    border-top:1px solid rgba(255,255,255,.08);
+    padding:35px 20px;
+    text-align:center;
+    color:#70788e;
+    font-size:13px;
+}
+
+footer strong{
+    color:white;
+}
+
+/* MOBILE */
+
+@media(max-width:800px){
+
+    .nav-links{
+        display:none;
+    }
+
+    .menu{
+        display:block;
+    }
+
+    .nav-buttons .pro-btn{
+        display:none;
+    }
+
+    .hero{
+        min-height:720px;
+        padding-top:130px;
+    }
+
+    .hero h1{
+        font-size:50px;
+        letter-spacing:-3px;
+    }
+
+    .hero p{
+        font-size:15px;
+    }
+
+    .search-box{
+        flex-direction:column;
+        gap:8px;
+        background:rgba(255,255,255,.05);
+    }
+
+    .search-box input{
+        padding:16px;
+    }
+
+    .search-btn{
+        padding:15px;
+    }
+
+    .destinations{
+        grid-template-columns:1fr;
+    }
+
+    .card{
+        min-height:280px;
+    }
+
+    .ai-box{
+        grid-template-columns:1fr;
+        padding:28px;
+    }
+
+    .ai-text h2{
+        font-size:34px;
+    }
+
+    .features{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .section-head{
+        align-items:start;
+        gap:15px;
+        flex-direction:column;
+    }
+
+    .section-head h2{
+        font-size:30px;
+    }
+
+    .pro-box{
+        padding:35px 20px;
+    }
+
+    .pro-box h2{
+        font-size:34px;
+    }
+}
+
+@media(max-width:450px){
+
+    .features{
+        grid-template-columns:1fr;
+    }
+
+    .hero h1{
+        font-size:43px;
+    }
+
+    .world-globe{
+        font-size:95px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<header class="navbar">
+    <div class="nav">
+
+        <button class="menu" onclick="toggleMenu()">☰</button>
+
+        <a href="#" class="logo">
+            🌍 Dream<span>Lens</span>
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="#explore">Explore</a>
+            <a href="#planner">AI Planner</a>
+            <a href="#world">WorldLens</a>
+            <a href="#features">Features</a>
+        </nav>
+
+        <div class="nav-buttons">
+            <button class="pro-btn" onclick="showPro()">💎 Pro</button>
+        </div>
+
+    </div>
+</header>
+
+
+<!-- HERO -->
+
+<main>
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <div class="badge">
+            ✨ AI-Powered Travel Intelligence
+        </div>
+
+        <h1>
+            Your Journey.<br>
+            <span class="gradient">Reimagined.</span>
+        </h1>
+
+        <p>
+            Discover amazing destinations and let AI build
+            a personalized journey around your budget,
+            interests and travel style.
+        </p>
+
+        <div class="search-box">
+
+            <input
+                id="destinationInput"
+                type="text"
+                placeholder="Where do you want to go? e.g. Dubai"
+            >
+
+            <button
+                class="search-btn"
+                onclick="exploreDestination()">
+                ✨ Explore
+            </button>
+
+        </div>
+
+        <div class="hero-actions">
+            <button
+                class="secondary-btn"
+                onclick="document.getElementById('planner').scrollIntoView()">
+                🤖 Plan with AI
+            </button>
+
+            <button
+                class="secondary-btn"
+                onclick="document.getElementById('world').scrollIntoView()">
+                🌎 Explore World
+            </button>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- DESTINATIONS -->
+
+<section id="explore">
+
+    <div class="section-head">
+
+        <div>
+            <h2>🔥 Trending Destinations</h2>
+            <p>Places travelers are dreaming about.</p>
+        </div>
+
+        <a href="#world" class="view">View all →</a>
+
+    </div>
+
+    <div class="destinations">
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=900&q=80">
+            <div class="card-info">
+                <h3>Dubai 🇦🇪</h3>
+                <p>United Arab Emirates</p>
+                <div class="rating">★★★★★ 4.9</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=900&q=80">
+            <div class="card-info">
+                <h3>Istanbul 🇹🇷</h3>
+                <p>Türkiye</p>
+                <div class="rating">★★★★★ 4.8</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80">
+            <div class="card-info">
+                <h3>Paris 🇫🇷</h3>
+                <p>France</p>
+                <div class="rating">★★★★★ 4.8</div>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- AI PLANNER -->
+
+<section id="planner" class="ai-section">
+
+    <div class="ai-box">
+
+        <div class="ai-text">
+
+            <div class="small">DreamLens AI</div>
+
+            <h2>
+                Let AI build
+                your perfect trip.
+            </h2>
+
+            <p>
+                Tell us where you want to go, how long
+                you have and your approximate budget.
+                DreamLens will turn your ideas into a
+                personalized travel plan.
+            </p>
+
+        </div>
+
+        <div class="ai-form">
+
+            <div class="field">
+                <label>Destination</label>
+                <input id="aiDestination"
+                       type="text"
+                       placeholder="Dubai, Paris, Istanbul...">
+            </div>
+
+            <div class="field">
+                <label>Trip Duration</label>
+
+                <select id="days">
+                    <option>3 Days</option>
+                    <option>5 Days</option>
+                    <option>7 Days</option>
+                    <option>10 Days</option>
+                    <option>14 Days</option>
+                </select>
+
+            </div>
+
+            <div class="field">
+                <label>Budget</label>
+                <input id="budget"
+                       type="number"
+                       placeholder="700">
+            </div>
+
+            <div class="field">
+                <label>Travel Style</label>
+
+                <select id="style">
+                    <option>Adventure</option>
+                    <option>Relaxation</option>
+                    <option>Luxury</option>
+                    <option>Family</option>
+                    <option>Culture</option>
+                    <option>Food & Experiences</option>
+                </select>
+
+            </div>
+
+            <button
+                class="generate"
+                onclick="generateTrip()">
+                ✨ Generate My Trip
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- WORLDLENS -->
+
+<section id="world" class="world">
+
+    <h2>🌎 Explore The World</h2>
+
+    <p>
+        One world. Thousands of possibilities.
+    </p>
+
+    <div class="world-card">
+
+        <div class="world-globe">🌍</div>
+
+        <div class="world-tag tag1">🇫🇷 Paris</div>
+        <div class="world-tag tag2">🇯🇵 Tokyo</div>
+        <div class="world-tag tag3">🇦🇪 Dubai</div>
+        <div class="world-tag tag4">🇺🇸 New York</div>
+
+    </div>
+
+</section>
+
+
+<!-- FEATURES -->
+
+<section id="features">
+
+    <div class="section-head">
+
+        <div>
+            <h2>Everything for your journey</h2>
+            <p>Powerful tools, designed for travelers.</p>
+        </div>
+
+    </div>
+
+    <div class="features">
+
+        <div class="feature">
+            <div class="feature-icon">🤖</div>
+            <h3>AI Planner</h3>
+            <p>Create personalized itineraries based on your preferences.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">🏨</div>
+            <h3>Hotels</h3>
+            <p>Discover accommodation options for your destination.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">📍</div>
+            <h3>Attractions</h3>
+            <p>Find famous places and hidden gems around the world.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">🗺️</div>
+            <h3>Smart Map</h3>
+            <p>Explore your journey and destinations visually.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PRO -->
+
+<section class="pro">
+
+    <div class="pro-box">
+
+        <h2>💎 Travel Smarter With Pro</h2>
+
+        <p>
+            Unlock advanced travel planning tools and
+            create even more personalized journeys.
+        </p>
+
+        <div class="pro-list">
+
+            <div class="pro-item">✨ Advanced AI</div>
+            <div class="pro-item">🗺️ Smart Planning</div>
+            <div class="pro-item">💰 Budget Tools</div>
+            <div class="pro-item">❤️ Saved Trips</div>
+            <div class="pro-item">🚫 Ad-Free</div>
+
+        </div>
+
+        <button class="pro-btn" onclick="showPro()">
+            Get DreamLens Pro
+        </button>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <strong>🌍 DreamLens</strong>
+    <br><br>
+
+    Your AI-powered travel companion.
+
+    <br><br>
+
+    © 2026 DreamLens. All rights reserved.
+
+</footer>
+
+
+<script>
+
+function toggleMenu(){
+
+    const menu = document.getElementById("navLinks");
+
+    if(menu.style.display === "flex"){
+        menu.style.display = "none";
+    }else{
+        menu.style.display = "flex";
+        menu.style.position = "absolute";
+        menu.style.top = "74px";
+        menu.style.left = "0";
+        menu.style.right = "0";
+        menu.style.padding = "20px";
+        menu.style.background = "#080b18";
+        menu.style.flexDirection = "column";
+    }
+
+}
+
+
+function exploreDestination(){
+
+    const destination =
+        document.getElementById("destinationInput").value.trim();
+
+    if(!destination){
+
+        alert("🌍 Please enter a destination first!");
+
+        return;
+    }
+
+    document.getElementById("aiDestination").value = destination;
+
+    document.getElementById("planner").scrollIntoView({
+        behavior:"smooth"
+    });
+
+}
+
+
+function generateTrip(){
+
+    const destination =
+        document.getElementById("aiDestination").value.trim();
+
+    const days =
+        document.getElementById("days").value;
+
+    const budget =
+        document.getElementById("budget").value;
+
+    const style =
+        document.getElementById("style").value;
+
+    if(!destination){
+
+        alert("🤖 Please enter your destination!");
+
+        return;
+    }
+
+    let message =
+        "✨ DreamLens AI Trip Preview\n\n" +
+        "🌍 Destination: " + destination + "\n" +
+        "📅 Duration: " + days + "\n" +
+        "💰 Budget: $" + (budget || "Not specified") + "\n" +
+        "🎯 Style: " + style + "\n\n" +
+        "🚀 Your personalized itinerary will be generated here.";
+
+    alert(message);
+
+}
+
+
+function showPro(){
+
+    alert(
+        "💎 DreamLens Pro\n\n" +
+        "Advanced AI planning, smart budgets, saved trips and more are coming soon!"
+    );
+
+}
+
+</script>
+
+</body>
+</html>
